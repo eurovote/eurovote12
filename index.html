@@ -199,6 +199,7 @@ body.paused #spd{pointer-events:auto}
 @media (max-height:440px){.vshead{display:none}.vsm{min-height:36px;font-size:13px;padding:4px 12px}#vsc{height:clamp(150px,58vh,260px)}}
 #free.on{border-color:var(--gold);background:linear-gradient(90deg,rgba(255,210,63,.3),var(--card));font-weight:700}
 .lang span{display:flex;gap:6px;flex-wrap:wrap}
+.lang button .lf{width:22px;height:15px;margin-right:7px;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
 .lang button.on{border-color:var(--gold);background:linear-gradient(90deg,rgba(255,210,63,.3),var(--card));font-weight:700}
 #mp{position:fixed;inset:0;z-index:58;background:radial-gradient(circle at 50% 40%,#12255e,#050a22);opacity:0;transition:opacity .45s}
 #mp.on{opacity:1}
@@ -637,7 +638,7 @@ body.playing #frBar .s{font-size:12px}
 
 <section id="setup">
   <div class="panel">
-    <div class="ctl lang" style="margin-bottom:12px"><span data-i="langLbl">Language</span><span><button data-l="en">English</button><button data-l="fr">Français</button><button data-l="tr">Türkçe</button></span></div>
+    <div class="ctl lang" style="margin-bottom:12px"><span data-i="langLbl">Language</span><span><button data-l="en"><svg class="lf" viewBox="0 0 60 40" aria-hidden="true"><clipPath id="lfuk"><rect width="60" height="40"/></clipPath><g clip-path="url(#lfuk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="8"/></g></svg>English</button><button data-l="fr"><svg class="lf" viewBox="0 0 60 40" aria-hidden="true"><rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>Français</button><button data-l="tr"><svg class="lf" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#E30A17"/><circle cx="22" cy="20" r="10" fill="#fff"/><circle cx="25" cy="20" r="8" fill="#E30A17"/><polygon fill="#fff" points="35.5,20 41.6,22 37.8,16.8 37.8,23.2 41.6,18"/></svg>Türkçe</button></span></div>
     <div id="homeBox">
     <b data-i="modeT">Choose game mode</b>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 4px">
