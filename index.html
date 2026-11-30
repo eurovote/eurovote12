@@ -719,6 +719,7 @@ body.playing #frBar .s{font-size:12px}
   <div id="board"></div>
   <footer data-i="foot">Click a country’s row to give it the current points. The ranking updates live.</footer>
 </section>
+<div id="siteFoot" style="text-align:center;font-size:12px;margin:14px 0 4px;color:#cfc9f1;letter-spacing:.2px"></div>
 </div>
 
 
@@ -2429,6 +2430,11 @@ $('abBox').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
 (function(){const mp=$('mp');if(!mp||!window.MutationObserver)return;
  const f=()=>document.body.classList.toggle('mapon',!mp.hidden);
  new MutationObserver(f).observe(mp,{attributes:true,attributeFilter:['hidden','class']});f()})();
+</script>
+<script>
+(function(){const T={en:'<b>EuroVote12.com</b> · Officially launched on 29 November 2026',fr:'<b>EuroVote12.com</b> · Lancé officiellement le 29 novembre 2026',tr:'<b>EuroVote12.com</b> · 29 Kasım 2026 tarihinde yayına alınmıştır'};
+function r(){const e=document.getElementById('siteFoot');if(e)e.innerHTML=T[lang]||T.en}
+const _alf=applyLang;applyLang=function(){_alf();r()};r()})();
 </script>
 <script type="module">
 /* ===== Online backend: Firebase Realtime Database + Anonymous Auth (free Spark plan, no server code) =====
