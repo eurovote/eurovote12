@@ -659,17 +659,23 @@ body.playing #frBar .s{font-size:12px}
   <div class="panel">
     <div class="ctl lang" style="margin-bottom:12px"><span data-i="langLbl">Language</span><span><button data-l="en"><svg class="lf" viewBox="0 0 60 40" aria-hidden="true"><clipPath id="lfuk"><rect width="60" height="40"/></clipPath><g clip-path="url(#lfuk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="8"/></g></svg>English</button><button data-l="fr"><svg class="lf" viewBox="0 0 60 40" aria-hidden="true"><rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>Français</button><button data-l="tr"><svg class="lf" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#E30A17"/><circle cx="22" cy="20" r="10" fill="#fff"/><circle cx="25" cy="20" r="8" fill="#E30A17"/><polygon fill="#fff" points="35.5,20 41.6,22 37.8,16.8 37.8,23.2 41.6,18"/></svg>Türkçe</button></span></div>
     <div id="homeBox">
+    <div id="gmSub" hidden>
+    <div class="ctl pk-head"><button id="gmBack" data-i="home">🏠 Home</button><span class="pk-badge" id="gmBadge">🎮 Choose Game Mode</span></div>
     <b data-i="modeT">Choose game mode</b>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 4px">
       <button class="mode" data-m="normal"><b>🎤 Normal</b><br><small data-i="normalD">Manual and randomized voting.</small></button>
       <button class="mode" data-m="bff"><b>💞 BFF</b><br><small data-i="bffD">Neighbors and political friends give each other high points.</small></button>
       <button class="mode" data-m="year"><b data-i="yearMode">📅 Year Mode</b><br><small data-i="yearD">Replay a Eurovision final from 1956 to 2026 with that year’s finalists.</small></button>
+    </div>
+    </div>
+    <div id="hmGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 4px">
+      <button class="mode" id="gmBtn"><b id="gmBtnT">🎮 Choose Game Mode</b><br><small id="gmBtnS">Normal, BFF or Year Mode.</small></button>
       <button class="mode" data-m="friends"><b data-f="frMode">👥 Play with Friends</b><br><small data-f="frModeD">Take turns casting Eurovision votes with up to 3 friends.</small></button>
       <button class="mode" id="ehBtn"><b id="ehBtnT">📜 EuroHistory</b><br><small id="ehBtnS">Explore every Eurovision from 1956 to 2026.</small></button>
       <button class="mode" id="esBtn"><b id="esBtnT">📊 Eurovision Scoreboard</b><br><small id="esBtnS">How voting and the scoreboard evolved since 1956.</small></button>
     </div>
     <details class="guide" id="guide"><summary><span class="gic">📖</span><b id="gdT">Guide</b><small id="gdS"></small></summary><div class="gbody" id="guideBody"></div></details>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0 4px">
+    <div id="hmContact" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0 4px">
       <button class="mode" id="ctBtn"><b id="ctBtnT">📸 Contact</b><br><small id="ctBtnS">Follow EuroVote on Instagram.</small></button>
       <button class="mode" id="abBtn"><b id="abBtnT">ℹ️ About</b><br><small id="abBtnS">Disclaimer and project information.</small></button>
     </div>
@@ -2593,6 +2599,17 @@ $('esBox').addEventListener('click',ev=>{
 {const _sh3=showHome;showHome=function(){_sh3();$('esBox').hidden=true};
  const _al3=applyLang;applyLang=function(){_al3();ESUI.i18n()};
  ESUI.i18n()}
+</script>
+<script>
+/* Game-mode submenu: Normal / BFF / Year Mode live behind one card (their buttons and handlers are unchanged) */
+(function(){
+ const T={en:['🎮 Choose Game Mode','Normal, BFF or Year Mode.'],fr:['🎮 Choisir le mode de jeu','Normal, BFF ou Mode Année.'],tr:['🎮 Oyun Modunu Seç','Normal, BFF veya Yıl Modu.']};
+ function show(on){$('gmSub').hidden=!on;$('hmGrid').hidden=on;$('hmContact').hidden=on;$('guide').hidden=on;if(on){try{window.scrollTo({top:0})}catch(e){}}}
+ function r(){const t=T[lang]||T.en;$('gmBtnT').textContent=t[0];$('gmBtnS').textContent=t[1];$('gmBadge').textContent=t[0]}
+ $('gmBtn').onclick=()=>show(true);$('gmBack').onclick=()=>show(false);
+ const _shg=showHome;showHome=function(){_shg();show(false)};$('home').onclick=showHome;
+ const _alg=applyLang;applyLang=function(){_alg();r()};r();
+})();
 </script>
 <script type="module">
 /* ===== Online backend: Firebase Realtime Database + Anonymous Auth (free Spark plan, no server code) =====
