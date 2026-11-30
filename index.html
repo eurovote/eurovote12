@@ -791,6 +791,10 @@ body.playing #frBar .s{font-size:12px}
 .ecf.hit{animation-duration:.8s}
 .ecf.hit .ecc::before{animation-duration:.8s}
 .ecar.clash::before{animation-duration:.7s}
+.ecpanel .ecspd{gap:8px}
+.ecspd input[type=range]{flex:1;min-width:0;width:100%;accent-color:var(--gold,#ffd23f)}
+.ecspd b{flex:none;min-width:44px;text-align:center;padding:2px 8px;border-radius:99px;background:rgba(255,210,63,.18);border:1px solid rgba(255,210,63,.5);font-variant-numeric:tabular-nums;font-size:13px}
+.eceta{flex:none;text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding-top:2px}
 </style>
 <style id="perfCss">
 /* ===== Performance layer (visual output unchanged on capable devices) ===== */
@@ -2853,8 +2857,12 @@ $('esBox').addEventListener('click',ev=>{
   <div class="ec-ft"><span>EuroVote12.com</span><span>EuroCard ${s.rank}/${LIST.length}</span></div>
   </div></div></div>`;
  }
- const sleep=ms=>new Promise(r=>setTimeout(r,RM()?Math.min(ms,80):ms*U.sp));const SPD={s:3.2,n:2.2,f:1.2};
- const U={sp:2.2,spk:'n',luck:true,paused:false,skip:false,tab:'c',q:'',sort:'p',rar:'all',A:'Sweden',B:'Ireland',tok:0,busy:false,lb:null,
+ const MUL=()=>.25*Math.pow(16,U.spv/100);
+ const wait=(ms,ok,pz)=>new Promise(res=>{if(RM())return setTimeout(res,Math.min(ms,80));let left=ms,last=performance.now();const tick=()=>{const n=performance.now();if(pz&&U.paused){last=n;return setTimeout(tick,120)}left-=(n-last)*MUL();last=n;if(left<=0||(pz&&U.skip)||(ok&&!ok()))return res();setTimeout(tick,Math.max(16,Math.min(60,left/MUL())))};setTimeout(tick,16)});
+ const sleep=ms=>wait(ms*2.2);
+ const ETAL={en:['Estimated duration','min','s'],fr:['Durée estimée','min','s'],tr:['Tahmini süre','dk','sn']};
+ const TEMPO=n=>n===2?{i:1500,h:1200,e:2600}:n===4?{i:1100,h:850,e:1300}:n<16?{i:700,h:600,e:800}:{i:450,h:420,e:500};const SPD={s:3.2,n:2.2,f:1.2};
+ const U={sp:2.2,spk:'n',spv:50,luck:true,paused:false,skip:false,tab:'c',q:'',sort:'p',rar:'all',A:'Sweden',B:'Ireland',tok:0,busy:false,lb:null,
   open(){
    build();
    ['homeBox','pickBox','frBox','ehBox','ctBox','abBox','esBox'].forEach(i=>{const e=$(i);if(e)e.hidden=true});
@@ -2886,7 +2894,7 @@ $('esBox').addEventListener('click',ev=>{
   opts(sel){return LIST.slice().sort((a,b)=>dn(a.n).localeCompare(dn(b.n),lang)).map(s=>`<option value="${esc(s.n)}"${s.n===sel?' selected':''}>${esc(dn(s.n))}</option>`).join('')},
   spdRow(){
    const t=T();
-   return `<div class="ecspd" role="group" aria-label="${esc(t.spd)}"><span>${t.spd}</span><div class="ecseg">${['s','n','f'].map(k=>`<button data-ecsp="${k}" aria-pressed="${k===this.spk}" class="${k===this.spk?'on':''}">${t.sp[k]}</button>`).join('')}</div></div>`;
+   return `<div class="ecspd"><span>${t.spd}</span><span aria-hidden="true">🐢</span><input id="ecSpd" type="range" min="0" max="100" value="${this.spv}" aria-label="${esc(t.spd)}"><span aria-hidden="true">🐇</span><b id="ecSpdv">${(.25*Math.pow(16,this.spv/100)).toFixed(1)}×</b></div>`;
   },
   vV(){
    const t=T();
@@ -2896,7 +2904,7 @@ $('esBox').addEventListener('click',ev=>{
   },
   vD(){
    const t=T();
-   return `<div class="ecpanel"><div class="ecact"><button id="ecDGo" class="primary">${t.dgo}</button><button id="ecDSk" disabled>${t.dsk}</button></div>${this.spdRow()}
+   return `<div class="ecpanel"><div class="ecact"><button id="ecDGo" class="primary">${t.dgo}</button><button id="ecDSk" disabled>${t.dsk}</button></div>${this.spdRow()}<div class="eceta" id="ecEta">${this.etaTxt()}</div>
    <div class="ecact"><button id="ecDPs" disabled>${t.dps}</button><button id="ecLuck" aria-pressed="${this.luck}" class="${this.luck?'on':''}">${this.luck?t.lon:t.loff}</button></div></div>
    <div class="msg" id="ecMsg" aria-live="polite">${t.dhint(LIST.length)}</div><div class="ecprog" id="ecPg" hidden><i></i></div><div id="ecArena"></div><div class="ecdl" id="ecDl" hidden aria-live="off"></div><div class="ecnote">${t.dnote}</div>`;
   },
@@ -2972,38 +2980,33 @@ $('esBox').addEventListener('click',ev=>{
     msg.innerHTML='<b class="ecwin">🏆 '+esc(dn(S[win].n))+' '+t.wins+'</b><br><small>'+t.fin+': '+Math.max(0,hp[1])+' – '+Math.max(0,hp[2])+'</small>';
    }finally{if(this.tok===my){this.busy=false;this.lock(false)}}
   },
-  dsleep(ms,ok){
-   const DS={s:1.7,n:1,f:.4},self=this;
-   return new Promise(async res=>{
-    if(!self.skip)await new Promise(r=>setTimeout(r,RM()?Math.min(ms,40):ms*DS[self.spk]));
-    while(self.paused&&!self.skip&&ok()){await new Promise(r=>setTimeout(r,120))}
-    res();
-   });
-  },
+  async dsleep(ms,ok){if(!this.skip)await wait(ms,ok,true);while(this.paused&&!this.skip&&ok()){await new Promise(r=>setTimeout(r,120))}},
+  tempo(n){return TEMPO(n)},
+  etaTxt(){let n=LIST.length,b=0;while(n>1){const tp=TEMPO(n);b+=600+Math.floor(n/2)*(tp.i+3*tp.h+tp.e+180);n=Math.floor(n/2)+n%2}const sec=Math.round(b/MUL()/1000),L=ETAL[lang]||ETAL.en,m=Math.floor(sec/60),r=sec%60;return '⏱ '+L[0]+': ≈ '+(m?m+' '+L[1]+(r>9||m<10?' '+(r<10?'0':'')+r+' '+L[2]:''):r+' '+L[2])},
   dfight(A,B){
    const f=()=>this.luck?.75+Math.random()*.5:1;let ha=A.hp,hb=B.hp;const rs=[];
    ORDER.forEach(k=>{const a=Math.round(A.m[k]*f()),b=Math.round(B.m[k]*f());if(a>b)hb-=a-b;else if(b>a)ha-=b-a;rs.push([k,a,b])});
    const w=ha>hb?A:hb>ha?B:(Math.random()<.5?A:B);
    return{w,ha,hb,rs};
   },
-  async dshow(A,B,r,fin,ok){
+  async dshow(A,B,r,fin,ok,tp){
    const t=T();this.arena(A,B);
    const rd=$('ecRd'),lg=$('ecLog');if(rd)rd.remove();if(lg)lg.remove();
    const f1=$('ecF1'),f2=$('ecF2'),vs=$('ecVs'),F={1:f1,2:f2},h={1:A.hp,2:B.hp},mx={1:A.hp,2:B.hp};
    f1.classList.add('in-l');f2.classList.add('in-r');vs.classList.add('pop');
    const setHp=k=>{const f=F[k];f.querySelector('.ecbar i').style.width=Math.max(0,h[k]/mx[k]*100)+'%';f.querySelector('.ecbn b').textContent=Math.max(0,h[k])};
-   await this.dsleep(fin?900:380,ok);if(!ok())return;
+   await this.dsleep(tp.i,ok);if(!ok())return;
    for(const q of r.rs){
     const a=q[1],b=q[2];if(a===b)continue;
     const w=a>b?1:2,l=w===1?2:1,d=Math.abs(a-b);h[l]-=d;setHp(l);F[l].classList.add('hit');
-    if(!this.skip){const p=this.rel(F[l].querySelector('.ecc'));this.fx('−'+d,p.x,p.y-20,'dmg',700)}
-    await this.dsleep(fin?800:300,ok);if(!ok())return;F[l].classList.remove('hit');
+    if(!this.skip){const p=this.rel(F[l].querySelector('.ecc'));this.impact(p,d,q[0]);this.fx(ICON[q[0]]+' −'+d,p.x,p.y-20,'dmg'+(d>=15?' big2':''),1000)}
+    await this.dsleep(tp.h,ok);if(!ok())return;F[l].classList.remove('hit');
    }
    const win=r.w===A?1:2,lose=win===1?2:1;
    if(h[lose]<=0&&!this.skip){const p=this.rel(F[lose]);this.fx(t.ko,p.x,p.y,'ko',900)}
    F[win].classList.add('win');F[lose].classList.add('lose');
    if(fin&&!this.skip)this.confetti(this.rel(F[win].querySelector('.ecc')));
-   await this.dsleep(fin?1200:520,ok);
+   await this.dsleep(tp.e,ok);
   },
   async duel(){
    if(this.busy)return;build();
@@ -3024,13 +3027,13 @@ $('esBox').addEventListener('click',ev=>{
      add('<div class="ecdh">'+esc(label)+'</div>');
      if(bye)add('<div class="ecdr bye">⏭ '+esc(t.dbye(dn(bye.n)))+'</div>');
      msg.textContent=label;
-     if(!this.skip){await this.dsleep(600,ok);if(!ok())return}
+     if(!this.skip){await this.dsleep(700,ok);if(!ok())return}
      const next=bye?[bye]:[];
      for(let i=0;i<pool.length;i+=2){
       const A=pool[i],B=pool[i+1],fin=n===2,r=this.dfight(A,B);done++;
       if(fin)this.skip=false;
       msg.textContent=label+' · '+t.dfightl(done,tot);pg.firstChild.style.width=(done/tot*100)+'%';
-      if(!this.skip||fin){await this.dshow(A,B,r,fin,ok);if(!ok())return}
+      if(!this.skip||fin){await this.dshow(A,B,r,fin,ok,this.tempo(n));if(!ok())return}
       const wn=r.w===A?B:A;
       add('<div class="ecdr"><span>'+esc(dn(A.n))+' <em>'+Math.max(0,r.ha)+'</em> – <em>'+Math.max(0,r.hb)+'</em> '+esc(dn(B.n))+'</span><strong>→ '+esc(dn(r.w.n))+'</strong></div>');
       if(fin){champ=r.w;runner=wn}
@@ -3096,7 +3099,7 @@ $('esBox').addEventListener('click',ev=>{
   }
   const c=ev.target.closest('#ecGrid .ecc');if(c)U.lbOpen(c.dataset.n);
  });
- box.addEventListener('input',ev=>{if(ev.target.id==='ecQ'){U.q=ev.target.value;U.grid()}});
+ box.addEventListener('input',ev=>{if(ev.target.id==='ecSpd'){U.spv=+ev.target.value;const m=.25*Math.pow(16,U.spv/100);const old=U.sp;U.sp=2.2/m;const k=old/U.sp,e=$('ecEta');if(e)e.textContent=U.etaTxt();if(k!==1&&$('ecAr'))$('ecAr').getAnimations({subtree:true}).forEach(a=>{const c=a.effect&&a.effect.target&&a.effect.target.className;if(typeof c==='string'&&/\becpr\b|ecfxn|ecring|ecspark|ecconf/.test(c))a.updatePlaybackRate(a.playbackRate*k)});const o=$('ecSpdv');if(o)o.textContent=m.toFixed(1)+'×';return}if(ev.target.id==='ecQ'){U.q=ev.target.value;U.grid()}});
  box.addEventListener('change',ev=>{
   const e=ev.target;
   if(e.id==='ecS'){U.sort=e.value;U.grid()}
@@ -3147,7 +3150,7 @@ $('esBox').addEventListener('click',ev=>{
 })();
 </script>
 <script>/* phones: when a EuroCard fight starts, bring the arena into view so the page does not need manual scrolling */
-document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest&&e.target.closest('#ecGo,#ecRnd,#ecDGo');if(!t||!window.matchMedia('(max-width:520px)').matches)return;setTimeout(function(){var a=document.querySelector('.ecar');if(a)a.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},350)}catch(x){}},true);
+document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest&&e.target.closest('#ecGo,#ecRnd,#ecDGo');if(!t||!window.matchMedia('(max-width:520px)').matches)return;var n=0,iv=setInterval(function(){var a=document.querySelector('.ecar');if(a||++n>16){clearInterval(iv);if(a)a.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}},250)}catch(x){}},true);
 </script>
 <script type="module">
 /* ===== Online backend: Firebase Realtime Database + Anonymous Auth (free Spark plan, no server code) =====
